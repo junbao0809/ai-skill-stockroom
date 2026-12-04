@@ -869,7 +869,10 @@ async function refreshReadmes() {
       const discovered = await fetchReadmeSet(skill.fullName, repo.default_branch || '', original, repo);
       const merged = { ...existing, ...discovered.map };
       const primary = skill.readmePrimary || discovered.primary || Object.keys(merged)[0] || 'en';
-      if (primary !== 'zh' && (discovered.map['zh-CN'] || discovered.map['zh-TW'])) delete merged.zh;
+      for (const locale of Object.keys(discovered.map)) {
+        const region = locale.match(/^([a-z]{2,3})-[A-Z]{2}$/);
+        if (region && primary !== region[1]) delete merged[region[1]];
+      }
       skill.readmePrimary = primary;
       skill.readmeLangs = [primary, ...Object.keys(merged).filter((code) => code !== primary)];
       skill.readmeSize = (merged[primary] || '').length;

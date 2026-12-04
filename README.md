@@ -34,7 +34,7 @@ llmops / vector-database / embeddings / fine-tuning / speech / diffusion / claud
 
 ## 机翻：单语仓库的兜底
 
-最近一次重刷覆盖 515 个项目，其中 216 个提供多个 README 语言版本，299 个仅发现一种语言版本。多语言版本按区域代码分别保留（如简体与繁体中文）。后续可从 Actions 手动运行 `refresh-readmes` 重新扫描。
+最近一次重刷覆盖 515 个项目，其中 221 个提供多个 README 语言版本，294 个仅发现一种语言版本。多语言版本按区域代码分别保留（如简体与繁体中文）。后续可从 Actions 手动运行 `refresh-readmes` 重新扫描。
 这些项目在 README 区域会多出一个带虚线的「机翻」标签（如 `中文 机翻` / `English 机翻`），点它才真正开始翻译：
 
 - **本地优先**：能拿到浏览器内置翻译（Chrome Translator API）就用它——本地推理、无额度限制；
