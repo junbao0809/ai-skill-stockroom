@@ -1,0 +1,18 @@
+{
+  "name": "ai-radar",
+  "version": "1.0.0",
+  "private": true,
+  "description": "每日同步 GitHub 上 AI 开源项目的静态站点（技能包 / MCP / 框架 / 应用 / 模型）",
+  "type": "module",
+  "scripts": {
+    "fetch": "node scripts/fetch.mjs",
+    "fetch:full": "node scripts/fetch.mjs --min-stars 200 --limit 200",
+    "serve": "node scripts/serve.mjs",
+    "dev": "node scripts/fetch.mjs && node scripts/serve.mjs",
+    "build": "node scripts/build.mjs",
+    "deploy": "node scripts/fetch.mjs && node scripts/build.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
