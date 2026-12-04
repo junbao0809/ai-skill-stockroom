@@ -369,7 +369,7 @@ async function fetchRaw(fullName, branch, file, ms = 6000) {
   if (!res) return '';
   try {
     const text = await res.text();
-    return text && text.trim().length > 60 ? text : '';
+    return text && text.trim().length > 0 ? text : '';
   } catch {
     return '';
   }
@@ -377,44 +377,59 @@ async function fetchRaw(fullName, branch, file, ms = 6000) {
 
 /**
  * 抓取仓库的多语言 README，返回 { map, codes, primary }
- * 探测是「按需」的：只有 README 里出现语言切换痕迹时才去猜文件名，
- * 否则每个仓库要多等好几次 404，抓取会慢到不可用。
+ * 同时读取仓库根目录文件清单，发现没有在 README 正文里列出的翻译文件。
  */
+function readmeLocale(file) {
+  const stem = file.replace(/\.(md|markdown)$/i, '').replace(/^readme/i, '').replace(/^[._-]+/, '');
+  if (!stem) return '';
+  const token = stem.toLowerCase().split(/[._-]/)[0];
+  const aliases = {
+    cn: 'zh', zh: 'zh', chinese: 'zh', 'zh-hans': 'zh', 'zh-hant': 'zh',
+    jp: 'ja', ja: 'ja', japanese: 'ja', kr: 'ko', ko: 'ko', korean: 'ko',
+    english: 'en', russian: 'ru', spanish: 'es', french: 'fr', german: 'de', portuguese: 'pt', ptbr: 'pt',
+  };
+  const code = aliases[token] || token;
+  return ['zh', 'en', 'ja', 'ko', 'ru', 'es', 'fr', 'de', 'pt', 'it', 'tr', 'vi', 'id', 'ar', 'th', 'pl', 'nl', 'uk', 'fa', 'he', 'hi'].includes(code) ? code : '';
+}
+
 async function fetchReadmeSet(fullName, branch, mainReadme, repo) {
   const set = {};
   if (mainReadme) set[detectLang(mainReadme)] = mainReadme;
 
   const linked = findLocaleLinks(mainReadme || '');
-  const queue = linked.map(([f, l]) => [f, l]);
-
-  const hasLangHint = /中文|简体|繁體|汉语|Chinese|日本語|Korean|한국어|Русский/i.test(mainReadme || '');
-  const cjkRepo = /[\u4e00-\u9fa5]/.test(`${repo?.name || ''} ${repo?.description || ''}`);
-
-  if (!linked.length && (hasLangHint || cjkRepo)) {
-    for (const [file, lang] of LOCALE_CANDIDATES) {
-      if (lang === 'zh') queue.push([file, lang]);
-    }
+  const queue = new Map(linked.map(([file, lang]) => [file.toLowerCase(), [file, lang || readmeLocale(file)]]));
+  let rootFiles = [];
+  try {
+    const listing = await gh(`https://api.github.com/repos/${fullName}/contents`);
+    if (Array.isArray(listing)) rootFiles = listing;
+  } catch (error) {
+    console.warn(`    README 文件清单不可用 ${fullName}: ${error.message}`);
+    if (!branch) throw new Error(`刷新多语言 README 需要 GitHub 文件清单：${fullName}`);
   }
-  if (!linked.length && hasLangHint) {
-    for (const [file, lang] of LOCALE_CANDIDATES) {
-      if (lang === 'ja' || lang === 'ko') queue.push([file, lang]);
-    }
+  for (const entry of rootFiles) {
+    if (entry.type !== 'file' || !/^readme(?:[._-].+)?\.(md|markdown)$/i.test(entry.name)) continue;
+    const lang = readmeLocale(entry.name);
+    if (lang) queue.set(entry.name.toLowerCase(), [entry.name, lang]);
+  }
+  if (!rootFiles.length && !linked.length) {
+    for (const [file, lang] of LOCALE_CANDIDATES) queue.set(file.toLowerCase(), [file, lang]);
   }
 
-  const seen = new Set(['readme.md']);
-  const batch = queue.filter(([f]) => !seen.has(f.toLowerCase()) && seen.add(f.toLowerCase())).slice(0, 6);
-
-  const results = await Promise.all(
-    batch.map(async ([file, lang]) => {
-      const text = await fetchRaw(fullName, branch, file);
-      return text ? [lang, text] : null;
-    })
-  );
+  const entriesByName = new Map(rootFiles.map((entry) => [entry.name.toLowerCase(), entry]));
+  const candidates = [...queue.values()].filter(([file, lang]) => lang && !/^readme\.md$/i.test(file));
+  const results = await Promise.all(candidates.map(async ([file, lang]) => {
+    const downloadUrl = entriesByName.get(file.toLowerCase())?.download_url;
+    let text = '';
+    if (downloadUrl) {
+      const response = await fetchRawUrl(downloadUrl, 6000);
+      if (response) text = (await response.text()).trim();
+    } else if (branch) text = await fetchRaw(fullName, branch, file);
+    return text ? [lang, text] : null;
+  }));
 
   for (const r of results) {
     if (!r) continue;
     const [lang, text] = r;
-    if (Object.keys(set).length >= 3) break;
     if (!set[lang]) set[lang] = text;
   }
 
@@ -424,7 +439,8 @@ async function fetchReadmeSet(fullName, branch, mainReadme, repo) {
   const codes = Object.keys(set).sort((a, b) => {
     if (a === primary) return -1;
     if (b === primary) return 1;
-    return order.indexOf(a) - order.indexOf(b);
+    const rank = (code) => { const index = order.indexOf(code); return index < 0 ? order.length : index; };
+    return rank(a) - rank(b);
   });
 
   return { map: set, codes, primary };
@@ -762,7 +778,64 @@ async function repairInstall() {
   console.log(`\n✓ 修复完成：${fixed} 个项目补到了安装步骤`);
 }
 
+async function writeReadmeShards(readmeStore) {
+  const readmeDir = path.join(ROOT, 'data', 'readmes');
+  await mkdir(readmeDir, { recursive: true });
+  for (const file of await readdir(readmeDir)) {
+    if (file.endsWith('.js')) await unlink(path.join(readmeDir, file)).catch(() => {});
+  }
+  let bytes = 0;
+  for (const [id, langs] of Object.entries(readmeStore)) {
+    const body = `(window.__README_PARTS=window.__README_PARTS||{})[${JSON.stringify(id)}]=${JSON.stringify(langs)};\n`;
+    bytes += body.length;
+    await writeFile(path.join(readmeDir, `${id}.js`), body, 'utf8');
+  }
+  await rm(path.join(ROOT, 'data', 'readmes.js'), { force: true });
+  return bytes;
+}
+
+async function refreshReadmes() {
+  const data = JSON.parse(await readFile(OUT, 'utf8'));
+  const readmeStore = {};
+  const queue = [...data.skills];
+  let done = 0;
+  const worker = async () => {
+    while (queue.length) {
+      const skill = queue.shift();
+      const shardPath = path.join(ROOT, 'data', 'readmes', `${skill.id}.js`);
+      let existing = {};
+      try {
+        const source = await readFile(shardPath, 'utf8');
+        const start = source.indexOf('=') + 1;
+        const end = source.lastIndexOf(';');
+        existing = JSON.parse(source.slice(start, end));
+      } catch { /* rebuild the shard from any sources still available */ }
+      const original = existing[skill.readmePrimary] || existing[Object.keys(existing)[0]] || '';
+      const discovered = await fetchReadmeSet(skill.fullName, '', original, skill);
+      const merged = { ...existing, ...discovered.map };
+      const primary = skill.readmePrimary || discovered.primary || Object.keys(merged)[0] || 'en';
+      skill.readmePrimary = primary;
+      skill.readmeLangs = [primary, ...Object.keys(merged).filter((code) => code !== primary)];
+      skill.readmeSize = (merged[primary] || '').length;
+      readmeStore[skill.id] = Object.fromEntries(Object.entries(merged).map(([code, text]) => [code, text.slice(0, README_CAP)]));
+      done++;
+      console.log(`  [${String(done).padStart(3)}/${data.skills.length}] ${skill.fullName} · ${skill.readmeLangs.join('+')}`);
+    }
+  };
+  await Promise.all([worker(), worker(), worker(), worker()]);
+  data.generatedAt = new Date().toISOString();
+  data.total = data.skills.length;
+  await writeFile(OUT, JSON.stringify(data), 'utf8');
+  await writeFile(path.join(ROOT, 'data', 'skills.js'), `window.SKILLS_META = ${JSON.stringify({ generatedAt: data.generatedAt, total: data.total, skills: data.skills })};\n`, 'utf8');
+  const bytes = await writeReadmeShards(readmeStore);
+  console.log(`\n✓ README 多语言刷新完成：${done} 个项目，${data.skills.filter((s) => s.readmeLangs.length > 1).length} 个有多个语言版本，分片 ${(bytes / 1024 / 1024).toFixed(1)} MB`);
+}
+
 async function main() {
+  if (args.includes('--refresh-readmes')) {
+    await refreshReadmes();
+    return;
+  }
   if (args.includes('--reextract')) {
     await reextract();
     return;
@@ -903,25 +976,7 @@ async function main() {
   );
 
   // 3) README 分片：一个项目一个文件，点开哪张卡片才加载哪一片
-  // 注意：不要用 rm(recursive) 整目录删。数百个分片会触发运行环境的安全删除保护，
-  // 导致整个脚本在收尾阶段失败（元数据已写入、分片却没更新）。改成逐个 unlink。
-  const README_DIR = path.join(ROOT, 'data', 'readmes');
-  await mkdir(README_DIR, { recursive: true });
-  for (const f of await readdir(README_DIR)) {
-    if (f.endsWith('.js')) await unlink(path.join(README_DIR, f)).catch(() => {});
-  }
-
-  let readmeBytes = 0;
-  for (const [id, langs] of Object.entries(readmeStore)) {
-    const body = `(window.__README_PARTS=window.__README_PARTS||{})[${JSON.stringify(id)}]=${JSON.stringify(
-      langs
-    )};\n`;
-    readmeBytes += body.length;
-    await writeFile(path.join(README_DIR, `${id}.js`), body, 'utf8');
-  }
-
-  // 旧的全量文件不再生成，避免和分片混用
-  await rm(path.join(ROOT, 'data', 'readmes.js'), { force: true });
+  const readmeBytes = await writeReadmeShards(readmeStore);
 
   const dist = {};
   skills.forEach((s) => (dist[TYPE_LABEL[s.type]] = (dist[TYPE_LABEL[s.type]] || 0) + 1));

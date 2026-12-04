@@ -4,9 +4,11 @@
 
   const DATA = window.SKILLS_META;
   const PAGE = 36;
+  const readPreference = (key) => { try { return localStorage.getItem(key); } catch { return null; } };
+  const savePreference = (key, value) => { try { localStorage.setItem(key, value); } catch { /* storage may be disabled */ } };
 
   const state = {
-    locale: localStorage.getItem('ai-radar-lang') === 'en' ? 'en' : 'zh',
+    locale: readPreference('ai-radar-lang') === 'en' ? 'en' : 'zh',
     q: '',
     license: 'all',
     type: 'all',
@@ -92,6 +94,14 @@
     document.querySelectorAll('[data-i18n-placeholder]').forEach((node) => { node.placeholder = t(node.dataset.i18nPlaceholder); });
     document.querySelectorAll('[data-i18n-aria]').forEach((node) => { node.setAttribute('aria-label', t(node.dataset.i18nAria)); });
     document.querySelectorAll('[data-i18n-title]').forEach((node) => { node.title = t(node.dataset.i18nTitle); });
+    if (typeof TYPE_LABEL !== 'undefined') {
+      Object.assign(TYPE_LABEL, { skill: t('技能包'), mcp: t('MCP 服务'), framework: t('框架 / SDK'), app: t('AI 应用'), model: t('模型'), tool: t('工具') });
+      Object.assign(CATEGORY_LABEL, { coding: t('编码开发'), design: t('设计创意'), writing: t('写作内容'), data: t('数据研究'), security: t('安全审计'), media: t('多媒体'), productivity: t('效率办公') });
+      LANG_LABEL.zh = state.locale === 'en' ? 'Chinese' : '中文';
+      $('#categorySelect')?.querySelectorAll('option').forEach((option) => {
+        if (option.value !== 'all') option.textContent = CATEGORY_LABEL[option.value] || option.value;
+      });
+    }
     const button = $('#langBtn');
     if (button) { button.textContent = state.locale === 'en' ? '中文' : 'EN'; button.setAttribute('aria-label', state.locale === 'en' ? 'Switch to Chinese' : '切换到英文'); }
   }
@@ -857,13 +867,13 @@
   }
 
   function initTheme() {
-    const saved = localStorage.getItem('skills-radar-theme');
+    const saved = readPreference('skills-radar-theme');
     const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
     document.documentElement.dataset.theme = saved || (prefersDark ? 'dark' : 'light');
     $('#themeBtn').addEventListener('click', () => {
       const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
       document.documentElement.dataset.theme = next;
-      localStorage.setItem('skills-radar-theme', next);
+      savePreference('skills-radar-theme', next);
     });
   }
 
@@ -871,8 +881,11 @@
     applyStaticLocale();
     $('#langBtn').addEventListener('click', () => {
       state.locale = state.locale === 'zh' ? 'en' : 'zh';
-      localStorage.setItem('ai-radar-lang', state.locale);
-      location.reload();
+      savePreference('ai-radar-lang', state.locale);
+      applyStaticLocale();
+      renderStats();
+      renderGrid();
+      if (state.activeId) openDrawer(state.activeId);
     });
     if (!DATA || !DATA.skills) {
       $('#grid').innerHTML = state.locale === 'en'

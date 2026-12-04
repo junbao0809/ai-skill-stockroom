@@ -5,6 +5,15 @@ on:
     # GitHub Actions 使用 UTC；每天北京时间 08:17 执行，避开整点拥堵
     - cron: '17 0 * * *'
   workflow_dispatch:
+    inputs:
+      mode:
+        description: 抓取模式
+        required: true
+        type: choice
+        options:
+          - full
+          - refresh-readmes
+        default: full
 
 permissions:
   contents: write
@@ -21,9 +30,16 @@ jobs:
           node-version: '20'
 
       - name: 抓取 GitHub 数据
+        if: github.event_name != 'workflow_dispatch' || inputs.mode == 'full'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: node scripts/fetch.mjs --min-stars 40
+
+      - name: 仅刷新所有项目的多语言 README
+        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'refresh-readmes'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/fetch.mjs --refresh-readmes
 
       - name: 提交数据变更
         run: |

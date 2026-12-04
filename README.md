@@ -26,7 +26,9 @@ llmops / vector-database / embeddings / fine-tuning / speech / diffusion / claud
 2. 从默认 README 里解析 `[中文](README.zh-CN.md)` 这类语言切换链接；
 3. 再探测常见命名：`README.zh-CN.md`、`README.zh.md`、`README_zh.md`、`README.cn.md`、
    `README.ja.md`、`README.ko.md`、`README.ru.md`、`README.es.md`、`README.fr.md`、`README.de.md`、`README.pt-BR.md`；
-4. 每个仓库最多保留 3 个语言版本，默认语言排第一。
+4. 同时读取仓库根目录文件清单，发现 README 中没有直接列出的 `README.<locale>.md`、`README_<locale>.md` 等语言版本；可识别的语言版本不再限制为 3 个，默认语言排第一。
+
+已有项目可以单独补抓 README 多语言，不必重新搜索 GitHub 项目：在仓库 **Actions → 每日同步 AI 开源项目数据 → Run workflow** 选择 `refresh-readmes`。该模式重扫已收录项目的默认 README 和根目录文件清单，并更新 README 分片及语言标签。
 
 有中文 README 的项目会在卡片上标一个「中文」小徽章，方便中文用户直接判断。
 
@@ -74,7 +76,7 @@ scripts/serve.mjs          # 本地静态服务器
 - 已移除首页主视觉区，页面从顶部导航和筛选工具栏直接进入项目列表，粒子与连线动效限制在列表工作区内。
 - 页面内容最大宽度扩展至 1600px，并缩小两侧内边距，减少宽屏下的空白区域。
 - 支持桌面与移动屏幕布局，项目详情以侧边抽屉呈现。
-- 支持中文和英文界面；顶部语言按钮切换并记住选择。筛选、项目元信息、安装提示、许可说明、空状态和翻译提示均随界面语言切换。仓库原始简介和 README 保留作者提供的语言。
+- 支持中文和英文界面；顶部语言按钮可在当前页面即时切换，并尽力记住浏览器选择。筛选、项目元信息、安装提示、许可说明、空状态和翻译提示均随界面语言切换。仓库原始简介和 README 保留作者提供的语言。
 
 ## 定时数据同步
 
