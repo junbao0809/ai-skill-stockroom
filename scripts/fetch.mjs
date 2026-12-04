@@ -25,7 +25,7 @@ const argOf = (name, fallback) => {
   const i = args.indexOf(`--${name}`);
   return i >= 0 ? args[i + 1] : fallback;
 };
-const LIMIT = Number(argOf('limit', 520));
+const LIMIT = Math.max(0, Number(argOf('limit', 0))); // 0 表示不设总收录上限
 const MIN_STARS = Number(argOf('min-stars', 100));
 const MAX_QUERIES = Number(argOf('queries', 0)); // 调试用：只跑前 N 个查询
 const PAGES = Number(argOf('pages', 2)); // 每个查询翻几页（每页 100 条）
@@ -70,9 +70,6 @@ const QUERIES = [
   'topic:multimodal',
   'topic:reasoning-model',
 ];
-
-/** 每个类型最多收录多少，保证列表不被巨型框架淹没 */
-const QUOTA = { skill: 150, mcp: 80, framework: 85, app: 90, model: 40, tool: 70 };
 
 const TYPE_LABEL = {
   skill: '技能包',
@@ -810,13 +807,12 @@ async function main() {
   const picked = [];
   for (const [type, arr] of Object.entries(groups)) {
     arr.sort((a, b) => b.stargazers_count - a.stargazers_count);
-    const take = arr.slice(0, QUOTA[type] ?? 15);
-    console.log(`  ${(TYPE_LABEL[type] || type).padEnd(8)} 候选 ${String(arr.length).padStart(3)} → 取 ${take.length}`);
-    picked.push(...take);
+    console.log(`  ${(TYPE_LABEL[type] || type).padEnd(8)} 收录 ${arr.length}`);
+    picked.push(...arr);
   }
 
   picked.sort((a, b) => b.stargazers_count - a.stargazers_count);
-  const final = picked.slice(0, LIMIT);
+  const final = LIMIT > 0 ? picked.slice(0, LIMIT) : picked;
   console.log(`▸ 最终 ${final.length} 个，抓取 README…`);
 
   const skills = [];

@@ -5,18 +5,18 @@ README 全文、以及一段可直接丢给智能体执行的安装提示词。
 
 收录范围不限于技能包，覆盖整个 AI 生态：
 
-| 类型 | 说明 | 每次抓取上限 |
-| --- | --- | --- |
-| 技能包 skill | Agent Skills / Claude Skills / Prompt Skills | 150 |
-| MCP 服务 mcp | Model Context Protocol 服务端 | 80 |
-| 框架 / SDK framework | Agent 框架、编排层、RAG 框架 | 85 |
-| AI 应用 app | 聊天客户端、桌面应用、工作流平台 | 90 |
-| 模型 model | 权重、推理、微调、量化 | 40 |
-| 工具 tool | CLI、抓取、监控、网关 | 70 |
+| 类型 | 说明 |
+| --- | --- |
+| 技能包 skill | Agent Skills / Claude Skills / Prompt Skills |
+| MCP 服务 mcp | Model Context Protocol 服务端 |
+| 框架 / SDK framework | Agent 框架、编排层、RAG 框架 |
+| AI 应用 app | 聊天客户端、桌面应用、工作流平台 |
+| 模型 model | 权重、推理、微调、量化 |
+| 工具 tool | CLI、抓取、监控、网关 |
 
 搜索覆盖 AI 生态的多个 GitHub topic（llm / rag / mcp / ai-agents / generative-ai / chatbot / prompt-engineering /
 llmops / vector-database / embeddings / fine-tuning / speech / diffusion / claude-code / multimodal 等），
-每个 topic 最多翻 2 页 × 100 条；去重、过滤低于 40 Star 的仓库后，按类型配额最多收录 515 个，同类型内部按 Star 排序。实际数量会受符合条件的仓库数量和 GitHub API 返回结果影响。遇到 API 抓取失败时任务会失败并保留已有数据，不再用不完整结果覆盖。
+每个 topic 最多翻 2 页 × 100 条；去重并过滤低于 40 Star 的仓库后，所有类型都不设单类配额或总收录上限，并按 Star 排序。实际数量仍受 topic 覆盖范围、每个 topic 的页数和符合过滤条件的仓库影响。遇到 API 抓取失败时任务会失败并保留已有数据，不再用不完整结果覆盖。需要时可通过 `--limit` 主动指定总数上限；默认不限制。
 
 ## README 多语言
 
@@ -77,12 +77,12 @@ scripts/serve.mjs          # 本地静态服务器
 
 ## 定时数据同步
 
-GitHub Actions 每天 **北京时间 08:17** 执行抓取（cron 使用 UTC），并可从仓库 Actions 页面手动触发。定时任务最多收录 515 个项目，最低门槛为 40 Star；GitHub Actions 的定时任务可能因平台排队延迟，抓取接口失败时会明确失败并保留最近一次完整数据。
+GitHub Actions 每天 **北京时间 08:17** 执行抓取（cron 使用 UTC），并可从仓库 Actions 页面手动触发。所有类型均不设收录配额或总数上限，最低门槛为 40 Star；抓取范围由 topic 和每个 topic 的页数决定。GitHub Actions 的定时任务可能因平台排队延迟，抓取接口失败时会明确失败并保留最近一次完整数据。
 
 ## 本地运行
 
 ```bash
-node scripts/fetch.mjs                    # 抓数据（最多 515 个，受 Star 门槛与 GitHub API 限流影响）
+node scripts/fetch.mjs                    # 抓数据（无总数上限，受 topic、页数和 Star 门槛影响）
 node scripts/serve.mjs                               # 打开 http://localhost:5173
 ```
 
@@ -94,7 +94,7 @@ node scripts/serve.mjs                               # 打开 http://localhost:5
 GITHUB_TOKEN=ghp_xxx node scripts/fetch.mjs
 ```
 
-常用参数：`--limit 800` 收录上限、`--min-stars 100` 星数门槛、`--pages 3` 每个 topic 翻几页。
+常用参数：`--limit 800` 主动设置收录上限（默认不设上限）、`--min-stars 100` 星数门槛、`--pages 3` 每个 topic 翻几页。
 
 ## 部署
 

@@ -23,7 +23,7 @@ jobs:
       - name: 抓取 GitHub 数据
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: node scripts/fetch.mjs --min-stars 40 --limit 515
+        run: node scripts/fetch.mjs --min-stars 40
 
       - name: 提交数据变更
         run: |
