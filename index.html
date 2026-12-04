@@ -18,13 +18,14 @@
       </span>
       <span class="brand-text">
         <strong>AI Radar</strong>
-        <small>AI 开源项目雷达</small>
+        <small data-i18n="AI 开源项目雷达">AI 开源项目雷达</small>
       </span>
     </a>
 
     <div class="topbar-meta">
-      <span class="sync" id="syncTime">数据加载中…</span>
-      <button class="icon-btn" id="themeBtn" title="切换主题" aria-label="切换主题">
+      <span class="sync" id="syncTime" data-i18n="数据加载中…">数据加载中…</span>
+      <button class="icon-btn lang-btn" id="langBtn" type="button" aria-label="切换语言">EN</button>
+      <button class="icon-btn" id="themeBtn" title="切换主题" aria-label="切换主题" data-i18n-title="切换主题" data-i18n-aria="切换主题">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
     </div>
@@ -36,41 +37,41 @@
     <div class="search-row">
       <label class="search">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4" stroke-linecap="round"/></svg>
-        <input type="search" id="search" placeholder="搜索项目名、作者、描述、标签…" autocomplete="off" />
+        <input type="search" id="search" data-i18n-placeholder="搜索项目名、作者、描述、标签…" placeholder="搜索项目名、作者、描述、标签…" autocomplete="off" />
         <kbd>/</kbd>
       </label>
 
-      <div class="seg" id="licenseFilter" role="group" aria-label="商用许可筛选">
-        <button class="seg-item is-active" data-license="all">全部</button>
-        <button class="seg-item" data-license="permissive">可商用</button>
-        <button class="seg-item" data-license="conditional">有条件</button>
-        <button class="seg-item" data-license="unknown">未声明</button>
+      <div class="seg" id="licenseFilter" role="group" data-i18n-aria="商用许可筛选" aria-label="商用许可筛选">
+        <button class="seg-item is-active" data-license="all" data-i18n="全部">全部</button>
+        <button class="seg-item" data-license="permissive" data-i18n="可商用">可商用</button>
+        <button class="seg-item" data-license="conditional" data-i18n="有条件">有条件</button>
+        <button class="seg-item" data-license="unknown" data-i18n="未声明">未声明</button>
       </div>
 
       <select id="sort" class="select" aria-label="排序方式">
-        <option value="stars">按 Star 排序</option>
-        <option value="updated">按最近更新</option>
-        <option value="name">按名称排序</option>
+        <option value="stars" data-i18n="按 Star 排序">按 Star 排序</option>
+        <option value="updated" data-i18n="按最近更新">按最近更新</option>
+        <option value="name" data-i18n="按名称排序">按名称排序</option>
       </select>
     </div>
 
     <div class="chips-row">
       <div class="chips" id="typeChips">
-        <button class="chip is-active" data-type="all">全部类型</button>
-        <button class="chip" data-type="skill">技能包</button>
-        <button class="chip" data-type="mcp">MCP 服务</button>
-        <button class="chip" data-type="framework">框架 / SDK</button>
-        <button class="chip" data-type="app">AI 应用</button>
-        <button class="chip" data-type="model">模型</button>
-        <button class="chip" data-type="tool">工具</button>
+        <button class="chip is-active" data-type="all" data-i18n="全部类型">全部类型</button>
+        <button class="chip" data-type="skill" data-i18n="技能包">技能包</button>
+        <button class="chip" data-type="mcp" data-i18n="MCP 服务">MCP 服务</button>
+        <button class="chip" data-type="framework" data-i18n="框架 / SDK">框架 / SDK</button>
+        <button class="chip" data-type="app" data-i18n="AI 应用">AI 应用</button>
+        <button class="chip" data-type="model" data-i18n="模型">模型</button>
+        <button class="chip" data-type="tool" data-i18n="工具">工具</button>
       </div>
       <div class="tools-right">
-        <select id="categorySelect" class="select select-sm" aria-label="按用途分类筛选">
-          <option value="all">全部用途</option>
+        <select id="categorySelect" class="select select-sm" data-i18n-aria="按用途分类筛选" aria-label="按用途分类筛选">
+          <option value="all" data-i18n="全部用途">全部用途</option>
         </select>
         <label class="switch">
           <input type="checkbox" id="recentOnly" />
-          <span>仅看近 7 天更新</span>
+          <span data-i18n="仅看近 7 天更新">仅看近 7 天更新</span>
         </label>
       </div>
     </div>
@@ -82,25 +83,25 @@
   <div class="result-bar"><span id="resultCount">—</span></div>
   <div class="grid" id="grid"></div>
   <div class="empty" id="empty" hidden>
-    <p class="empty-title">没有匹配的项目</p>
-    <p class="empty-sub">换个关键词，或清空筛选条件试试。</p>
+    <p class="empty-title" data-i18n="没有匹配的项目">没有匹配的项目</p>
+    <p class="empty-sub" data-i18n="换个关键词，或清空筛选条件试试。">换个关键词，或清空筛选条件试试。</p>
   </div>
   <div class="more-wrap"><button class="more" id="moreBtn" hidden>加载更多</button></div>
 </main>
 
 <footer class="footer">
   <div class="footer-inner">
-    <p>数据来源 GitHub Search API，每个项目内容版权归原作者所有。商用前请以仓库 LICENSE 原文为准。</p>
-    <p class="footer-dim">Skills Radar · 静态站点，每日自动构建</p>
+    <p data-i18n="数据来源 GitHub Search API，每个项目内容版权归原作者所有。商用前请以仓库 LICENSE 原文为准。">数据来源 GitHub Search API，每个项目内容版权归原作者所有。商用前请以仓库 LICENSE 原文为准。</p>
+    <p class="footer-dim" data-i18n="Skills Radar · 静态站点，每日自动构建">Skills Radar · 静态站点，每日自动构建</p>
   </div>
 </footer>
 
 <div class="drawer" id="drawer" hidden>
   <div class="drawer-mask" data-close></div>
-  <aside class="drawer-panel" role="dialog" aria-modal="true" aria-label="项目详情">
+  <aside class="drawer-panel" role="dialog" aria-modal="true" aria-label="项目详情" data-i18n-aria="项目详情">
     <div class="drawer-top">
       <span class="drawer-crumb" id="drawerCrumb"></span>
-      <button class="icon-btn" data-close aria-label="关闭">
+      <button class="icon-btn" data-close data-i18n-aria="关闭" aria-label="关闭">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m6 6 12 12M18 6 6 18" stroke-linecap="round"/></svg>
       </button>
     </div>
