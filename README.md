@@ -26,9 +26,9 @@ llmops / vector-database / embeddings / fine-tuning / speech / diffusion / claud
 2. 从默认 README 里解析 `[中文](README.zh-CN.md)` 这类语言切换链接；
 3. 再探测常见命名：`README.zh-CN.md`、`README.zh.md`、`README_zh.md`、`README.cn.md`、
    `README.ja.md`、`README.ko.md`、`README.ru.md`、`README.es.md`、`README.fr.md`、`README.de.md`、`README.pt-BR.md`；
-4. 同时读取仓库根目录文件清单，发现 README 中没有直接列出的 `README.<locale>.md`、`README_<locale>.md` 等语言版本；可识别的语言版本不再限制为 3 个，默认语言排第一。
+4. 递归扫描仓库文件树，并保留 README 语言链接中的子目录路径；发现 `README.<locale>.md`、`README_<locale>.md` 以及 `translations/zh/README.md` 等语言版本。可识别的语言版本不再限制为 3 个，默认语言排第一。
 
-已有项目可以单独补抓 README 多语言，不必重新搜索 GitHub 项目：在仓库 **Actions → 每日同步 AI 开源项目数据 → Run workflow** 选择 `refresh-readmes`。该模式重扫已收录项目的默认 README 和根目录文件清单，并更新 README 分片及语言标签。
+已有项目可以单独补抓 README 多语言，不必重新搜索 GitHub 项目：在仓库 **Actions → 每日同步 AI 开源项目数据 → Run workflow** 选择 `refresh-readmes`。该模式重扫已收录项目的默认 README 和完整文件树，并更新 README 分片及语言标签。
 
 有中文 README 的项目会在卡片上标一个「中文」小徽章，方便中文用户直接判断。
 

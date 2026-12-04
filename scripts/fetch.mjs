@@ -348,7 +348,10 @@ function findLocaleLinks(readme) {
   const out = new Map();
   const re = /\]\(([^)\s]*README[^)\s]*?\.(?:md|markdown))(?:#[^)]*)?\)/gi;
   for (const m of readme.matchAll(re)) {
-    const file = m[1].replace(/^\.?\//, '').split('/').pop();
+    const file = m[1]
+      .replace(/^\.?\//, '')
+      .replace(/^https?:\/\/github\.com\/[^/]+\/[^/]+\/(?:blob|raw)\/[^/]+\//i, '')
+      .split(/[?#]/)[0];
     if (!file || /^readme\.(md|markdown)$/i.test(file)) continue;
     const lower = file.toLowerCase();
     if (/zh|cn|中文/.test(lower)) out.set(file, 'zh');
@@ -365,7 +368,9 @@ function findLocaleLinks(readme) {
 
 /** 拉取一个特定文件（用于本地化 README） */
 async function fetchRaw(fullName, branch, file, ms = 6000) {
-  const res = await fetchRawUrl(`https://raw.githubusercontent.com/${fullName}/${branch}/${file}`, ms);
+  const safeBranch = encodeURIComponent(branch).replace(/%2F/gi, '/');
+  const safeFile = file.split('/').map(encodeURIComponent).join('/');
+  const res = await fetchRawUrl(`https://raw.githubusercontent.com/${fullName}/${safeBranch}/${safeFile}`, ms);
   if (!res) return '';
   try {
     const text = await res.text();
@@ -380,16 +385,20 @@ async function fetchRaw(fullName, branch, file, ms = 6000) {
  * 同时读取仓库根目录文件清单，发现没有在 README 正文里列出的翻译文件。
  */
 function readmeLocale(file) {
-  const stem = file.replace(/\.(md|markdown)$/i, '').replace(/^readme/i, '').replace(/^[._-]+/, '');
-  if (!stem) return '';
-  const token = stem.toLowerCase().split(/[._-]/)[0];
+  const basename = file.split('/').pop();
+  const stem = basename.replace(/\.(md|markdown)$/i, '').replace(/^readme/i, '').replace(/^[._-]+/, '');
   const aliases = {
     cn: 'zh', zh: 'zh', chinese: 'zh', 'zh-hans': 'zh', 'zh-hant': 'zh',
     jp: 'ja', ja: 'ja', japanese: 'ja', kr: 'ko', ko: 'ko', korean: 'ko',
     english: 'en', russian: 'ru', spanish: 'es', french: 'fr', german: 'de', portuguese: 'pt', ptbr: 'pt',
   };
-  const code = aliases[token] || token;
-  return ['zh', 'en', 'ja', 'ko', 'ru', 'es', 'fr', 'de', 'pt', 'it', 'tr', 'vi', 'id', 'ar', 'th', 'pl', 'nl', 'uk', 'fa', 'he', 'hi'].includes(code) ? code : '';
+  const supported = ['zh', 'en', 'ja', 'ko', 'ru', 'es', 'fr', 'de', 'pt', 'it', 'tr', 'vi', 'id', 'ar', 'th', 'pl', 'nl', 'uk', 'fa', 'he', 'hi'];
+  const tokens = [...stem.toLowerCase().split(/[._-]+/), ...file.toLowerCase().split('/')];
+  for (const token of tokens) {
+    const code = aliases[token] || token;
+    if (supported.includes(code)) return code;
+  }
+  return '';
 }
 
 async function fetchReadmeSet(fullName, branch, mainReadme, repo) {
@@ -398,27 +407,44 @@ async function fetchReadmeSet(fullName, branch, mainReadme, repo) {
 
   const linked = findLocaleLinks(mainReadme || '');
   const queue = new Map(linked.map(([file, lang]) => [file.toLowerCase(), [file, lang || readmeLocale(file)]]));
-  let rootFiles = [];
+  let filesIndex = [];
   try {
-    const listing = await gh(`https://api.github.com/repos/${fullName}/contents`);
-    if (Array.isArray(listing)) rootFiles = listing;
+    if (!branch) throw new Error('default branch is required for recursive tree lookup');
+    const tree = await gh(`https://api.github.com/repos/${fullName}/git/trees/${encodeURIComponent(branch)}?recursive=1`);
+    if (Array.isArray(tree.tree)) {
+      filesIndex = tree.tree.filter((entry) => entry.type === 'blob').map((entry) => ({ ...entry, download_url: '' }));
+      if (tree.truncated) console.warn(`    仓库文件树被 GitHub 截断 ${fullName}`);
+    }
   } catch (error) {
-    console.warn(`    README 文件清单不可用 ${fullName}: ${error.message}`);
-    if (!branch) throw new Error(`刷新多语言 README 需要 GitHub 文件清单：${fullName}`);
+    console.warn(`    递归文件树不可用 ${fullName}: ${error.message}`);
   }
-  for (const entry of rootFiles) {
-    if (entry.type !== 'file' || !/^readme(?:[._-].+)?\.(md|markdown)$/i.test(entry.name)) continue;
-    const lang = readmeLocale(entry.name);
-    if (lang) queue.set(entry.name.toLowerCase(), [entry.name, lang]);
+  if (!filesIndex.length) {
+    try {
+      const listing = await gh(`https://api.github.com/repos/${fullName}/contents`);
+      if (Array.isArray(listing)) filesIndex = listing.filter((entry) => entry.type === 'file');
+    } catch (error) {
+      console.warn(`    README 文件清单不可用 ${fullName}: ${error.message}`);
+      if (!branch) throw new Error(`刷新多语言 README 需要 GitHub 文件清单：${fullName}`);
+    }
   }
-  if (!rootFiles.length && !linked.length) {
+  const readmeFiles = filesIndex
+    .map((entry) => entry.path || entry.name || '')
+    .filter((file) => /(^|\/)readme(?:[._-].+)?\.(md|markdown)$/i.test(file) || /(^|\/)readme\.(md|markdown)$/i.test(file))
+    .sort((a, b) => a.split('/').length - b.split('/').length);
+  for (const file of readmeFiles) {
+    const lang = readmeLocale(file);
+    if (lang) queue.set(file.toLowerCase(), [file, lang]);
+  }
+  if (!readmeFiles.length && !linked.length) {
     for (const [file, lang] of LOCALE_CANDIDATES) queue.set(file.toLowerCase(), [file, lang]);
   }
 
-  const entriesByName = new Map(rootFiles.map((entry) => [entry.name.toLowerCase(), entry]));
-  const candidates = [...queue.values()].filter(([file, lang]) => lang && !/^readme\.md$/i.test(file));
+  const entriesByPath = new Map(filesIndex.map((entry) => [(entry.path || entry.name || '').toLowerCase(), entry]));
+  const candidates = [...queue.values()]
+    .filter(([file, lang]) => lang && !/(^|\/)readme\.md$/i.test(file))
+    .sort(([a], [b]) => a.split('/').length - b.split('/').length);
   const results = await Promise.all(candidates.map(async ([file, lang]) => {
-    const downloadUrl = entriesByName.get(file.toLowerCase())?.download_url;
+    const downloadUrl = entriesByPath.get(file.toLowerCase())?.download_url;
     let text = '';
     if (downloadUrl) {
       const response = await fetchRawUrl(downloadUrl, 6000);
@@ -811,7 +837,8 @@ async function refreshReadmes() {
         existing = JSON.parse(source.slice(start, end));
       } catch { /* rebuild the shard from any sources still available */ }
       const original = existing[skill.readmePrimary] || existing[Object.keys(existing)[0]] || '';
-      const discovered = await fetchReadmeSet(skill.fullName, '', original, skill);
+      const repo = await gh(`https://api.github.com/repos/${skill.fullName}`);
+      const discovered = await fetchReadmeSet(skill.fullName, repo.default_branch || '', original, repo);
       const merged = { ...existing, ...discovered.map };
       const primary = skill.readmePrimary || discovered.primary || Object.keys(merged)[0] || 'en';
       skill.readmePrimary = primary;
