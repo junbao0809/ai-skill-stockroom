@@ -1,1 +1,1 @@
-(window.__README_PARTS=window.__README_PARTS||{})["dayuanjiang-next-ai-draw-io"]={};
+(window.__README_PARTS=window.__README_PARTS||{})["dayuanjiang-next-ai-draw-io"]={"zh":"# Next AI Draw.io\n\n这个文件已经移到 [docs/cn/README_CN.md](./cn/README_CN.md)。\n","ja":"# Next AI Draw.io\n\nこのファイルは [docs/ja/README_JA.md](./ja/README_JA.md) に移動しました。\n"};
