@@ -1,1 +1,1 @@
-(window.__README_PARTS=window.__README_PARTS||{})["sillytavern-sillytavern"]={"en":"# SillyTavern\n\nLLM Frontend for Power Users\n\n## Resources\n\n- GitHub: <https://github.com/SillyTavern/SillyTavern>\n- Docs: <https://docs.sillytavern.app/>\n- Discord: <https://discord.gg/sillytavern>\n- Reddit: <https://reddit.com/r/SillyTavernAI>\n\n## License\n\nAGPL-3.0\n"};
+(window.__README_PARTS=window.__README_PARTS||{})["sillytavern-sillytavern"]={};
