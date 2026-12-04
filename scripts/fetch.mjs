@@ -306,6 +306,13 @@ async function fetchReadme(fullName, defaultBranch, attempts = 2) {
   return '';
 }
 
+async function fetchDefaultReadme(fullName) {
+  const entry = await gh(`https://api.github.com/repos/${fullName}/readme`);
+  if (!entry?.download_url) return '';
+  const response = await fetchRawUrl(entry.download_url, 10000);
+  return response ? (await response.text()).trim() : '';
+}
+
 /* ---------------- README 多语言 ---------------- */
 
 const LANG_LABEL = {
@@ -388,15 +395,32 @@ function readmeLocale(file) {
   const basename = file.split('/').pop();
   const stem = basename.replace(/\.(md|markdown)$/i, '').replace(/^readme/i, '').replace(/^[._-]+/, '');
   const aliases = {
-    cn: 'zh', zh: 'zh', chinese: 'zh', 'zh-hans': 'zh', 'zh-hant': 'zh',
-    jp: 'ja', ja: 'ja', japanese: 'ja', kr: 'ko', ko: 'ko', korean: 'ko',
-    english: 'en', russian: 'ru', spanish: 'es', french: 'fr', german: 'de', portuguese: 'pt', ptbr: 'pt',
+    cn: 'zh', zh: 'zh', chinese: 'zh', jp: 'ja', ja: 'ja', japanese: 'ja', kr: 'ko', ko: 'ko', korean: 'ko',
+    english: 'en', russian: 'ru', spanish: 'es', french: 'fr', german: 'de', portuguese: 'pt',
   };
-  const supported = ['zh', 'en', 'ja', 'ko', 'ru', 'es', 'fr', 'de', 'pt', 'it', 'tr', 'vi', 'id', 'ar', 'th', 'pl', 'nl', 'uk', 'fa', 'he', 'hi'];
-  const tokens = [...stem.toLowerCase().split(/[._-]+/), ...file.toLowerCase().split('/')];
-  for (const token of tokens) {
-    const code = aliases[token] || token;
-    if (supported.includes(code)) return code;
+  const supported = new Set(['zh', 'en', 'ja', 'ko', 'ru', 'es', 'fr', 'de', 'pt', 'it', 'tr', 'vi', 'id', 'ar', 'th', 'pl', 'nl', 'uk', 'fa', 'he', 'hi']);
+  const localeFrom = (value) => {
+    const parts = value.toLowerCase().replace(/_/g, '-').split('-').filter(Boolean);
+    if (!parts.length) return '';
+    const base = aliases[parts[0]] || parts[0];
+    if (!supported.has(base)) return '';
+    const region = parts.find((part, index) => index > 0 && (part.length === 2 || /^\d{3}$/.test(part)));
+    if (base === 'zh') {
+      if (parts.includes('tw') || parts.includes('hk') || parts.includes('mo') || parts.includes('hant')) return 'zh-TW';
+      if (parts.includes('cn') || parts.includes('sg') || parts.includes('hans')) return 'zh-CN';
+    }
+    if (base === 'pt' && parts.includes('br')) return 'pt-BR';
+    if (region) return `${base}-${region.toUpperCase()}`;
+    return base;
+  };
+  if (stem) {
+    const locale = localeFrom(stem);
+    if (locale) return locale;
+  } else {
+    for (const segment of file.toLowerCase().split('/').reverse()) {
+      const locale = localeFrom(segment);
+      if (locale) return locale;
+    }
   }
   return '';
 }
@@ -832,15 +856,20 @@ async function refreshReadmes() {
       let existing = {};
       try {
         const source = await readFile(shardPath, 'utf8');
-        const start = source.indexOf('=') + 1;
+        const marker = source.indexOf(']=');
+        if (marker < 0) throw new Error('invalid README shard format');
+        const start = marker + 2;
         const end = source.lastIndexOf(';');
         existing = JSON.parse(source.slice(start, end));
-      } catch { /* rebuild the shard from any sources still available */ }
-      const original = existing[skill.readmePrimary] || existing[Object.keys(existing)[0]] || '';
+      } catch (error) {
+        throw new Error(`无法读取现有 README 分片 ${skill.fullName}: ${error.message}`);
+      }
       const repo = await gh(`https://api.github.com/repos/${skill.fullName}`);
+      const original = await fetchDefaultReadme(skill.fullName) || existing[skill.readmePrimary] || existing[Object.keys(existing)[0]] || '';
       const discovered = await fetchReadmeSet(skill.fullName, repo.default_branch || '', original, repo);
       const merged = { ...existing, ...discovered.map };
       const primary = skill.readmePrimary || discovered.primary || Object.keys(merged)[0] || 'en';
+      if (primary !== 'zh' && (discovered.map['zh-CN'] || discovered.map['zh-TW'])) delete merged.zh;
       skill.readmePrimary = primary;
       skill.readmeLangs = [primary, ...Object.keys(merged).filter((code) => code !== primary)];
       skill.readmeSize = (merged[primary] || '').length;

@@ -98,6 +98,8 @@
       Object.assign(TYPE_LABEL, { skill: t('技能包'), mcp: t('MCP 服务'), framework: t('框架 / SDK'), app: t('AI 应用'), model: t('模型'), tool: t('工具') });
       Object.assign(CATEGORY_LABEL, { coding: t('编码开发'), design: t('设计创意'), writing: t('写作内容'), data: t('数据研究'), security: t('安全审计'), media: t('多媒体'), productivity: t('效率办公') });
       LANG_LABEL.zh = state.locale === 'en' ? 'Chinese' : '中文';
+      LANG_LABEL['zh-CN'] = state.locale === 'en' ? 'Chinese (Simplified)' : '简体中文';
+      LANG_LABEL['zh-TW'] = state.locale === 'en' ? 'Chinese (Traditional)' : '繁體中文';
       $('#categorySelect')?.querySelectorAll('option').forEach((option) => {
         if (option.value !== 'all') option.textContent = CATEGORY_LABEL[option.value] || option.value;
       });
@@ -152,6 +154,12 @@
   const LANG_LABEL = {
     en: 'English',
     zh: state.locale === 'en' ? 'Chinese' : '中文',
+    'zh-CN': state.locale === 'en' ? 'Chinese (Simplified)' : '简体中文',
+    'zh-TW': state.locale === 'en' ? 'Chinese (Traditional)' : '繁體中文',
+    'ja-JP': '日本語',
+    'pt-BR': 'Português (Brasil)',
+    'es-ES': 'Español (España)',
+    'ko-KR': '한국어',
     ja: '日本語',
     ko: '한국어',
     ru: 'Русский',
@@ -680,7 +688,7 @@
       const set = await loadReadme(id);
       const codes = Object.keys(set);
       state.readmeSet = set;
-      state.lang = codes.includes('zh') ? 'zh' : codes[0] || '';
+      state.lang = codes.find((code) => code === 'zh' || code.startsWith('zh-')) || codes[0] || '';
       state.mtLang = mtTarget(codes);
       state.mt = { status: 'idle', md: '', provider: '', truncated: false };
 
@@ -696,9 +704,10 @@
 
   /** 没有双语 README 时，决定机翻成哪种语言 */
   function mtTarget(codes) {
-    if (codes.includes('zh') && codes.includes('en')) return '';
+    const has = (locale) => codes.some((code) => code.toLowerCase() === locale || code.toLowerCase().startsWith(`${locale}-`));
+    if (has('zh') && has('en')) return '';
     if (!codes.length) return '';
-    return codes.includes(state.locale) ? '' : state.locale;
+    return has(state.locale) ? '' : state.locale;
   }
 
   function renderTabs(s, codes) {
