@@ -11,14 +11,15 @@
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
   function resize() {
-    width = window.innerWidth;
-    height = window.innerHeight;
+    const bounds = canvas.getBoundingClientRect();
+    width = bounds.width;
+    height = bounds.height;
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
     canvas.style.width = `${width}px`;
     canvas.style.height = `${height}px`;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const count = Math.min(76, Math.max(26, Math.round(width / 19)));
+    const count = Math.min(64, Math.max(20, Math.round(width * height / 18000)));
     points.length = 0;
     for (let i = 0; i < count; i++) points.push({
       x: Math.random() * width,
