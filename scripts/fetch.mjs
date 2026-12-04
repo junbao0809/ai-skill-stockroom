@@ -220,7 +220,7 @@ async function gh(url, retries = 4) {
     if (res.status === 422) return { items: [] };
     throw new Error(`${res.status} ${url}`);
   }
-  return { items: [] };
+  throw new Error(`GitHub API 请求在 ${retries + 1} 次尝试后仍失败: ${url}`);
 }
 
 async function searchAll() {
@@ -246,8 +246,7 @@ async function searchAll() {
         }
         if (items.length < 100) break; // 没有下一页了
       } catch (e) {
-        console.warn(`  ${q} p${page} 失败: ${e.message}`);
-        break;
+        throw new Error(`抓取查询 ${q} 第 ${page} 页失败，停止本次更新以保留现有数据: ${e.message}`);
       }
       await sleep(6300); // 搜索接口限流严格（未认证 10 次/分钟）
     }

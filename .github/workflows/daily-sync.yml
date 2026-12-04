@@ -2,8 +2,8 @@ name: 每日同步 AI 开源项目数据
 
 on:
   schedule:
-    # 每天 08:00 (UTC+8) 重新抓取
-    - cron: '0 0 * * *'
+    # GitHub Actions 使用 UTC；每天北京时间 08:17 执行，避开整点拥堵
+    - cron: '17 0 * * *'
   workflow_dispatch:
 
 permissions:
@@ -12,6 +12,7 @@ permissions:
 jobs:
   refresh:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 
@@ -22,7 +23,7 @@ jobs:
       - name: 抓取 GitHub 数据
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: node scripts/fetch.mjs --min-stars 40 --limit 120
+        run: node scripts/fetch.mjs --min-stars 40 --limit 515
 
       - name: 提交数据变更
         run: |

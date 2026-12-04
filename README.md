@@ -14,9 +14,9 @@ README 全文、以及一段可直接丢给智能体执行的安装提示词。
 | 模型 model | 权重、推理、微调、量化 | 40 |
 | 工具 tool | CLI、抓取、监控、网关 | 70 |
 
-搜索覆盖 30 个 topic（llm / rag / mcp / ai-agents / generative-ai / chatbot / prompt-engineering /
+搜索覆盖 AI 生态的多个 GitHub topic（llm / rag / mcp / ai-agents / generative-ai / chatbot / prompt-engineering /
 llmops / vector-database / embeddings / fine-tuning / speech / diffusion / claude-code / multimodal 等），
-每个 topic 翻 2 页 × 100 条，去重后按类型配额取头部，同类型内部再按 Star 排序。
+每个 topic 最多翻 2 页 × 100 条；去重、过滤低于 40 Star 的仓库后，按类型配额最多收录 515 个，同类型内部按 Star 排序。实际数量会受符合条件的仓库数量和 GitHub API 返回结果影响。遇到 API 抓取失败时任务会失败并保留已有数据，不再用不完整结果覆盖。
 
 ## README 多语言
 
@@ -63,22 +63,26 @@ data/readmes/<id>.js       # README 正文分片，点开卡片才加载对应�
 scripts/fetch.mjs          # 数据抓取器：GitHub Search API + README（含镜像兜底）
 scripts/build.mjs          # 打包 _site/（只含发布需要的文件）
 scripts/serve.mjs          # 本地静态服务器
-.github/workflows/daily-sync.yml  # 每日 08:00 自动抓取并提交数据
+.github/workflows/daily-sync.yml  # 每日 08:17 自动抓取（北京时间）并提交数据
 .github/workflows/pages.yml       # 构建并发布到 GitHub Pages
 ```
 
 ## 界面体验
 
 - 深色科技风视觉，采用青蓝色渐变强调、分层卡片和更宽松的项目列表间距。
-- 首页展示关键收录统计，搜索、许可筛选、类型筛选和用途分类集中在工具栏。
+- 搜索、许可筛选、类型筛选和用途分类集中在工具栏。
 - 已移除首页主视觉区，页面从顶部导航和筛选工具栏直接进入项目列表，粒子与连线动效限制在列表工作区内。
 - 页面内容最大宽度扩展至 1600px，并缩小两侧内边距，减少宽屏下的空白区域。
 - 支持桌面与移动屏幕布局，项目详情以侧边抽屉呈现。
 
+## 定时数据同步
+
+GitHub Actions 每天 **北京时间 08:17** 执行抓取（cron 使用 UTC），并可从仓库 Actions 页面手动触发。定时任务最多收录 515 个项目，最低门槛为 40 Star；GitHub Actions 的定时任务可能因平台排队延迟，抓取接口失败时会明确失败并保留最近一次完整数据。
+
 ## 本地运行
 
 ```bash
-node scripts/fetch.mjs                    # 抓数据（500+ 项目，约 15-25 分钟，受 GitHub 搜索限流影响）
+node scripts/fetch.mjs                    # 抓数据（最多 515 个，受 Star 门槛与 GitHub API 限流影响）
 node scripts/serve.mjs                               # 打开 http://localhost:5173
 ```
 
@@ -107,7 +111,7 @@ git push -u origin main
 ```
 
 然后到仓库 **Settings → Pages → Source 选择 "GitHub Actions"**。首次 push 会跑一次发布工作流，
-之后 `daily-sync.yml`（08:00 抓数据）跑完会通过 `workflow_run` 自动触发 `pages.yml` 重新发布。
+之后 `daily-sync.yml`（北京时间 08:17 抓数据）跑完会通过 `workflow_run` 自动触发 `pages.yml` 重新发布。
 
 > 建议在仓库 **Settings → Secrets and variables → Actions → Variables** 里不用配置任何东西；
 > `GITHUB_TOKEN` 是 Actions 自带的，抓取器会自动用它把搜索限流从 10 次/分钟提到 30 次/分钟。
