@@ -31,21 +31,6 @@
   </div>
 </header>
 
-<section class="hero">
-  <canvas id="particles" aria-hidden="true"></canvas>
-  <div class="hero-inner">
-    <h1>每日同步 GitHub 上的 <em>AI 开源项目</em></h1>
-    <p class="hero-sub">技能包、Agent 框架、MCP 服务、AI 应用与模型，全部收录。星数、商用许可、安装部署方式一眼看清，不用再逐个翻 README。</p>
-
-    <div class="stats" id="stats">
-      <div class="stat"><span class="stat-num" id="statTotal">—</span><span class="stat-label">收录项目</span></div>
-      <div class="stat"><span class="stat-num" id="statCommercial">—</span><span class="stat-label">明确可商用</span></div>
-      <div class="stat"><span class="stat-num" id="statRecent">—</span><span class="stat-label">7 天内更新</span></div>
-      <div class="stat"><span class="stat-num" id="statStars">—</span><span class="stat-label">累计 Star</span></div>
-    </div>
-  </div>
-</section>
-
 <div class="toolbar" id="toolbar">
   <div class="toolbar-inner">
     <div class="search-row">
@@ -93,6 +78,7 @@
 </div>
 
 <main class="main">
+  <canvas id="particles" aria-hidden="true"></canvas>
   <div class="result-bar"><span id="resultCount">—</span></div>
   <div class="grid" id="grid"></div>
   <div class="empty" id="empty" hidden>

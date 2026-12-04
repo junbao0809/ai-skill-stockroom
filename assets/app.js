@@ -241,10 +241,6 @@
 
   function renderStats() {
     const all = DATA.skills || [];
-    $('#statTotal').textContent = fmtNum(all.length);
-    $('#statCommercial').textContent = fmtNum(all.filter((s) => s.license.level === 'permissive').length);
-    $('#statRecent').textContent = fmtNum(all.filter((s) => daysAgo(s.updatedAt) <= 7).length);
-    $('#statStars').textContent = fmtNum(all.reduce((a, s) => a + (s.stars || 0), 0));
 
     const t = new Date(DATA.generatedAt);
     $('#syncTime').textContent = `数据同步于 ${t.toLocaleString('zh-CN', {
