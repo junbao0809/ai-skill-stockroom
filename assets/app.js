@@ -42,7 +42,7 @@
     'Skills House · 静态站点，每日自动构建': 'Skills House · Static site, rebuilt daily', '关闭': 'Close', '项目详情': 'Project details',
     '编码开发': 'Development', '设计创意': 'Design', '写作内容': 'Writing', '数据研究': 'Data & research', '安全审计': 'Security', '多媒体': 'Media', '效率办公': 'Productivity',
     '今天更新': 'Updated today', '昨天更新': 'Updated yesterday', '天前更新': 'days ago', '个月前更新': 'months ago', '年前更新': 'years ago',
-    '见安装步骤': 'See install steps', '无安装命令': 'No install commands', '（作者未填写简介）': '(No description provided)', '项目': 'Project', '中文': '中文 README',
+    '见安装步骤': 'See install steps', '（作者未填写简介）': '(No description provided)', '项目': 'Project', '中文': '中文 README',
     '复制': 'Copy', '已复制': 'Copied', '查看原始命令': 'View original commands', 'README 中没有提取到明确的安装命令。': 'No explicit install commands were found in the README.',
     '复制给豆包 / WorkBuddy，让它帮你装': 'Copy to your AI assistant to install', '复制提示词': 'Copy prompt',
     '提示词已带上仓库地址、官方步骤与安全约束，可直接粘贴给任意支持执行命令的智能体。': 'The prompt includes the repository, official steps, and safety requirements. Paste it into an AI agent that can run commands.',
@@ -363,12 +363,17 @@
 
   /* ---------------- 卡片 ---------------- */
 
+  function hasInstallCommands(s) {
+    return (s.install?.steps || []).some((step) => step.type === 'cmd' && typeof step.value === 'string' && step.value.trim());
+  }
+
   function cardHtml(s) {
-    const methods = (s.install?.methods || []).length
-      ? s.install.methods.map((m) => `<span class="method">${escapeHtml(m)}</span>`).join('')
-      : (s.install?.steps || []).length
-      ? `<span class="method muted">${t('见安装步骤')}</span>`
-      : `<span class="method muted">${t('无安装命令')}</span>`;
+    const hasCommands = hasInstallCommands(s);
+    const methods = !hasCommands
+      ? ''
+      : (s.install?.methods || []).length
+        ? s.install.methods.map((m) => `<span class="method">${escapeHtml(m)}</span>`).join('')
+        : `<span class="method muted">${t('见安装步骤')}</span>`;
 
     return localizeMarkup(`
       <div class="card-head">
@@ -387,7 +392,7 @@
         <span class="badge ${badgeClass(s.license.level)}">${escapeHtml(state.locale === 'en' ? ({ permissive: 'Commercial use', conditional: 'Conditional', noncommercial: 'Non-commercial', unknown: 'Unspecified' }[s.license.level] || s.license.label) : s.license.label)}</span>
       </div>
       <p class="card-desc">${escapeHtml(s.description || t('（作者未填写简介）'))}</p>
-      <div class="card-methods">${methods}</div>
+      ${methods ? `<div class="card-methods">${methods}</div>` : ''}
       <div class="card-foot">
         <span class="type-tag ${s.type}">${TYPE_LABEL[s.type] || t('项目')}</span>
         ${(s.readmeLangs || []).includes('zh') ? `<span class="mini-flag" title="${state.locale === 'en' ? 'Chinese README available' : '提供中文 README'}">${t('中文')}</span>` : ''}
@@ -549,6 +554,7 @@
   }
 
   function installHtml(s) {
+    if (!hasInstallCommands(s)) return '';
     const steps = s.install?.steps || [];
     const prompt = buildAgentPrompt(s);
 
@@ -629,8 +635,7 @@
         ${s.homepage ? `<a class="btn" href="${escapeHtml(s.homepage)}" target="_blank" rel="noopener noreferrer">项目主页 ↗</a>` : ''}
       </div>
 
-      <div class="section-title">安装部署</div>
-      ${installHtml(s)}
+      ${hasInstallCommands(s) ? `<div class="section-title">安装部署</div>${installHtml(s)}` : ''}
 
       <div class="section-title">商用许可</div>
       ${licenseHtml(s)}

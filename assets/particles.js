@@ -1,9 +1,11 @@
 (() => {
   const canvas = document.getElementById('particles');
-  if (!canvas || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!canvas) return;
 
   const ctx = canvas.getContext('2d', { alpha: true });
   if (!ctx) return;
+  const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
+  let reduceMotion = motionPreference.matches;
   const points = [];
   const shapes = [];
   const palettes = [
@@ -172,12 +174,20 @@
     drawLinks();
     drawShapes();
     drawPoints();
-    frame = requestAnimationFrame(draw);
+    if (!reduceMotion) frame = requestAnimationFrame(draw);
   }
 
   resize();
   draw();
-  window.addEventListener('resize', resize, { passive: true });
+  window.addEventListener('resize', () => {
+    resize();
+    if (reduceMotion) draw();
+  }, { passive: true });
+  motionPreference.addEventListener('change', (event) => {
+    reduceMotion = event.matches;
+    cancelAnimationFrame(frame);
+    draw();
+  });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) cancelAnimationFrame(frame);
     else draw();
