@@ -1,8 +1,8 @@
 {
-  "name": "ai-radar",
+  "name": "skills-house",
   "version": "1.0.0",
   "private": true,
-  "description": "每日同步 GitHub 上 AI 开源项目的静态站点（技能包 / MCP / 框架 / 应用 / 模型）",
+  "description": "Skills House：每日同步 GitHub 上 AI 开源项目的静态站点（技能包 / MCP / 框架 / 应用 / 模型）",
   "type": "module",
   "scripts": {
     "fetch": "node scripts/fetch.mjs",

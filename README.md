@@ -1,4 +1,4 @@
-# AI Radar · AI 开源项目雷达
+# Skills House · AI 开源项目库
 
 每天同步 GitHub 上的 **AI 开源项目**，用一个静态站点展示：项目名称、作者、星数、**是否支持商用**、
 README 全文、以及一段可直接丢给智能体执行的安装提示词。
@@ -108,8 +108,8 @@ GITHUB_TOKEN=ghp_xxx node scripts/fetch.mjs
 ```bash
 git init -b main
 git add .
-git commit -m "feat: AI Radar 初始版本"
-git remote add origin git@github.com:<你的用户名>/ai-radar.git
+git commit -m "feat: Skills House 初始版本"
+git remote add origin https://github.com/junbao0809/ai-skill-stockroom.git
 git push -u origin main
 ```
 

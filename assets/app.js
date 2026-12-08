@@ -1,4 +1,4 @@
-/* Skills Radar —— 交互逻辑（无框架、无外部依赖） */
+/* Skills House —— 交互逻辑（无框架、无外部依赖） */
 (() => {
   'use strict';
 
@@ -32,14 +32,14 @@
   };
 
   const UI_EN = {
-    'AI 开源项目雷达': 'AI Open Source Radar', '数据加载中…': 'Loading data…',
+    'AI 开源项目库': 'AI Project Library', '数据加载中…': 'Loading data…',
     '切换语言': 'Switch language', '搜索项目名、作者、描述、标签…': 'Search projects, owners, descriptions, topics…',
     '商用许可筛选': 'Filter by license', '全部': 'All', '可商用': 'Commercial use', '有条件': 'Conditional', '未声明': 'Unspecified',
     '按 Star 排序': 'Sort by stars', '按最近更新': 'Recently updated', '按名称排序': 'Sort by name',
     '全部类型': 'All types', '技能包': 'Skills', 'MCP 服务': 'MCP servers', '框架 / SDK': 'Frameworks / SDKs', 'AI 应用': 'AI apps', '模型': 'Models', '工具': 'Tools',
     '按用途分类筛选': 'Filter by category', '全部用途': 'All categories', '仅看近 7 天更新': 'Updated in the last 7 days',
     '数据来源 GitHub Search API，每个项目内容版权归原作者所有。商用前请以仓库 LICENSE 原文为准。': 'Data from the GitHub Search API. Project content belongs to its original authors. Check each repository license before commercial use.',
-    'Skills Radar · 静态站点，每日自动构建': 'Skills Radar · Static site, rebuilt daily', '关闭': 'Close', '切换主题': 'Toggle theme', '项目详情': 'Project details',
+    'Skills House · 静态站点，每日自动构建': 'Skills House · Static site, rebuilt daily', '关闭': 'Close', '切换主题': 'Toggle theme', '项目详情': 'Project details',
     '编码开发': 'Development', '设计创意': 'Design', '写作内容': 'Writing', '数据研究': 'Data & research', '安全审计': 'Security', '多媒体': 'Media', '效率办公': 'Productivity',
     '今天更新': 'Updated today', '昨天更新': 'Updated yesterday', '天前更新': 'days ago', '个月前更新': 'months ago', '年前更新': 'years ago',
     '见安装步骤': 'See install steps', '无安装命令': 'No install commands', '（作者未填写简介）': '(No description provided)', '项目': 'Project', '中文': '中文 README',
@@ -85,11 +85,11 @@
   };
   function applyStaticLocale() {
     document.documentElement.lang = state.locale === 'en' ? 'en' : 'zh-CN';
-    document.title = state.locale === 'en' ? 'AI Radar · AI Open Source Radar' : 'AI Radar · AI 开源项目雷达';
+    document.title = state.locale === 'en' ? 'Skills House · AI Project Library' : 'Skills House · AI 开源项目库';
     const description = $('meta[name="description"]');
     if (description) description.content = state.locale === 'en'
-      ? 'Discover AI open-source projects: skills, MCP servers, frameworks, apps, and models, with license, README, and installation details.'
-      : '每日同步 GitHub 上的 AI 开源项目——技能包、MCP 服务、框架、应用与模型：名称、作者、星数、商用许可、README 与安装部署方式。';
+      ? 'Skills House discovers AI open-source projects: skills, MCP servers, frameworks, apps, and models, with license, README, and installation details.'
+      : 'Skills House 每日同步 GitHub 上的 AI 开源项目——技能包、MCP 服务、框架、应用与模型：名称、作者、星数、商用许可、README 与安装部署方式。';
     document.querySelectorAll('[data-i18n]').forEach((node) => { node.textContent = t(node.dataset.i18n); });
     document.querySelectorAll('[data-i18n-placeholder]').forEach((node) => { node.placeholder = t(node.dataset.i18nPlaceholder); });
     document.querySelectorAll('[data-i18n-aria]').forEach((node) => { node.setAttribute('aria-label', t(node.dataset.i18nAria)); });
@@ -779,7 +779,7 @@
 
     const t0 = Date.now();
     try {
-      const res = await window.AIRadarTranslate.translateMarkdown(md, from, to, (done, total) => {
+      const res = await window.SkillsHouseTranslate.translateMarkdown(md, from, to, (done, total) => {
         if (state.activeId !== s.id || state.lang !== 'mt') return;
         const pct = total ? Math.round((done / total) * 100) : 0;
         box.innerHTML = state.locale === 'en'

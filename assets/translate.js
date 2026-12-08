@@ -1,4 +1,4 @@
-/* AI Radar —— README 机器翻译
+/* Skills House —— README 机器翻译
  *
  * 很多仓库只提供一种语言的 README，这里给它们补一个「机翻」视图。
  * 三级降级：
@@ -305,5 +305,5 @@
     return { markdown: out, provider, truncated };
   }
 
-  self.AIRadarTranslate = { translateMarkdown };
+  self.SkillsHouseTranslate = { translateMarkdown };
 })();

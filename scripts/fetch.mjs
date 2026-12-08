@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * AI Radar —— 数据抓取器
+ * Skills House —— 数据抓取器
  *
  * 从 GitHub 抓取 AI 相关开源项目（技能包 / MCP / 框架 / 应用 / 模型 / 工具），生成 data/skills.json。
  *
@@ -33,7 +33,7 @@ const PAGES = Number(argOf('pages', 2)); // 每个查询翻几页（每页 100 �
 const TOKEN = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || '';
 const HEADERS = {
   Accept: 'application/vnd.github+json',
-  'User-Agent': 'ai-radar',
+  'User-Agent': 'skills-house',
   ...(TOKEN ? { Authorization: `Bearer ${TOKEN}` } : {}),
 };
 
@@ -271,7 +271,7 @@ async function fetchRawUrl(url, ms = 8000) {
   const order = rawFails >= 2 ? PROXIES.slice(1) : PROXIES;
   for (const wrap of order) {
     try {
-      const res = await fetchT(wrap(url), { headers: { 'User-Agent': 'ai-radar' } }, ms);
+      const res = await fetchT(wrap(url), { headers: { 'User-Agent': 'skills-house' } }, ms);
       if (res.ok) {
         if (wrap === PROXIES[0]) rawFails = 0;
         return res;
