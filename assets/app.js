@@ -39,7 +39,7 @@
     '全部类型': 'All types', '技能包': 'Skills', 'MCP 服务': 'MCP servers', '框架 / SDK': 'Frameworks / SDKs', 'AI 应用': 'AI apps', '模型': 'Models', '工具': 'Tools',
     '按用途分类筛选': 'Filter by category', '全部用途': 'All categories', '仅看近 7 天更新': 'Updated in the last 7 days',
     '数据来源 GitHub Search API，每个项目内容版权归原作者所有。商用前请以仓库 LICENSE 原文为准。': 'Data from the GitHub Search API. Project content belongs to its original authors. Check each repository license before commercial use.',
-    'Skills House · 静态站点，每日自动构建': 'Skills House · Static site, rebuilt daily', '关闭': 'Close', '切换主题': 'Toggle theme', '项目详情': 'Project details',
+    'Skills House · 静态站点，每日自动构建': 'Skills House · Static site, rebuilt daily', '关闭': 'Close', '项目详情': 'Project details',
     '编码开发': 'Development', '设计创意': 'Design', '写作内容': 'Writing', '数据研究': 'Data & research', '安全审计': 'Security', '多媒体': 'Media', '效率办公': 'Productivity',
     '今天更新': 'Updated today', '昨天更新': 'Updated yesterday', '天前更新': 'days ago', '个月前更新': 'months ago', '年前更新': 'years ago',
     '见安装步骤': 'See install steps', '无安装命令': 'No install commands', '（作者未填写简介）': '(No description provided)', '项目': 'Project', '中文': '中文 README',
@@ -875,17 +875,6 @@
     });
   }
 
-  function initTheme() {
-    const saved = readPreference('skills-radar-theme');
-    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    document.documentElement.dataset.theme = saved || (prefersDark ? 'dark' : 'light');
-    $('#themeBtn').addEventListener('click', () => {
-      const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-      document.documentElement.dataset.theme = next;
-      savePreference('skills-radar-theme', next);
-    });
-  }
-
   function init() {
     applyStaticLocale();
     $('#langBtn').addEventListener('click', () => {
@@ -903,7 +892,6 @@
       return;
     }
 
-    initTheme();
     renderStats();
     initTypeChips();
     initCategorySelect();

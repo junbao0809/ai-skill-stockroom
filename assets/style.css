@@ -1,31 +1,6 @@
 /* Skills House —— 样式 */
 
 :root {
-  --bg: #080d19;
-  --bg-soft: #101a2b;
-  --panel: #0e1727;
-  --panel-2: #111d30;
-  --text: #e8f3ff;
-  --text-2: #a8bad0;
-  --muted: #70839d;
-  --line: #1c2b42;
-  --line-strong: #2a4262;
-  --accent: #67e8f9;
-  --accent-soft: #112b3a;
-  --ok: #0f8a5f;
-  --ok-soft: #e7f7ef;
-  --warn: #a8630b;
-  --warn-soft: #fdf3e3;
-  --grey: #5c6472;
-  --grey-soft: #f0f2f6;
-  --shadow-sm: 0 8px 24px rgba(0, 0, 0, .16);
-  --shadow-md: 0 18px 40px rgba(0, 0, 0, .32), 0 0 22px rgba(34, 211, 238, .08);
-  --shadow-lg: 0 24px 60px -20px rgba(0, 0, 0, .7);
-  --radius: 18px;
-  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
-}
-
-html[data-theme="dark"] {
   --bg: #0d0f14;
   --bg-soft: #141822;
   --panel: #151922;
@@ -43,8 +18,11 @@ html[data-theme="dark"] {
   --warn-soft: #2a2013;
   --grey: #98a1b3;
   --grey-soft: #1c212c;
+  --shadow-sm: 0 8px 24px rgba(0, 0, 0, .16);
   --shadow-md: 0 8px 24px -12px rgba(0, 0, 0, .6);
   --shadow-lg: 0 24px 60px -20px rgba(0, 0, 0, .7);
+  --radius: 18px;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
 }
 
 * { box-sizing: border-box; }
@@ -192,8 +170,7 @@ button { font: inherit; cursor: pointer; }
 .switch input { accent-color: var(--accent); width: 15px; height: 15px; }
 
 /* ---------- 列表 ---------- */
-.main { position: relative; isolation: isolate; overflow: hidden; max-width: 1600px; margin: 0 auto; padding: 22px 22px 60px; }
-.main > :not(#particles) { position: relative; z-index: 1; }
+.main { position: relative; z-index: 1; isolation: isolate; overflow: hidden; max-width: 1600px; margin: 0 auto; padding: 22px 22px 60px; }
 .result-bar { font-size: 12.5px; color: var(--muted); margin-bottom: 12px; font-variant-numeric: tabular-nums; }
 
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 18px; }
@@ -220,7 +197,7 @@ button { font: inherit; cursor: pointer; }
 .card::before { content: ""; position: absolute; inset: 0 auto auto 22px; width: 54px; height: 2px; background: linear-gradient(90deg, var(--accent), #818cf8, transparent); opacity: .75; }
 .card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-#particles { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; opacity: .22; }
+#particles { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; opacity: .28; }
 body { background: radial-gradient(ellipse at 50% 0%, #0c1b2d 0%, var(--bg) 58%); }
 
 .card-head { display: flex; align-items: flex-start; gap: 10px; }
@@ -295,7 +272,7 @@ body { background: radial-gradient(ellipse at 50% 0%, #0c1b2d 0%, var(--bg) 58%)
 .more:hover { border-color: var(--line-strong); transform: translateY(-1px); }
 
 /* ---------- 页脚 ---------- */
-.footer { border-top: 1px solid var(--line); background: var(--panel-2); }
+.footer { position: relative; z-index: 1; border-top: 1px solid var(--line); background: color-mix(in srgb, var(--panel-2) 92%, transparent); }
 .footer-inner { max-width: 1600px; margin: 0 auto; padding: 24px 22px; }
 .footer p { margin: 0; font-size: 12.5px; color: var(--text-2); max-width: 720px; }
 .footer-dim { color: var(--muted) !important; margin-top: 6px !important; }
@@ -507,6 +484,5 @@ body { background: radial-gradient(ellipse at 50% 0%, #0c1b2d 0%, var(--bg) 58%)
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #particles { display: none; }
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
